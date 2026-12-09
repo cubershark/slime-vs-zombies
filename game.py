@@ -307,7 +307,7 @@ class Game:
         #self.screen_height = 1000
         self.cx = self.screen_width / 2
         self.cy = self.screen_height / 2
-        self.screen = pygame.display.set_mode((self.screen_width,self.screen_height),pygame.SCALED)
+        self.screen = pygame.display.set_mode((self.screen_width,self.screen_height))
         self.wall_height = 80 * self.screen_height
         self.move_dir = None
         self.clock = pygame.Clock()
