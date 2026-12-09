@@ -206,6 +206,7 @@ class Raycaster:
         self.shield = None
         self.weapon = weapon
         self.weapon_size = 1
+        self.different_textures = {}
         self.image_id = {1:self.slime,
                          2:self.zombie,
                          3:self.slime_ball,
@@ -242,6 +243,8 @@ class Raycaster:
 
 
     #add/remove objects:
+    def get_key(self,texture,size,rotation):
+        return (texture,round(size / 5) * 5,round((rotation % 360) / 10) * 10)
     def remove_entity(self,id):
         del self.entities[id]
         del self.entity_y[id]
@@ -424,19 +427,37 @@ class Raycaster:
                     y_pos += self.playerY / dist
                     y_pos -= self.entity_y[collide["id"]] / dist
                     size = 100 * self.height * collide["size"] / collide["dist"]
-                    new_texture = pygame.transform.hsl(texture,lightness=collide["lightness"])
-                    if size < 1500:
-                        new_texture = pygame.transform.scale(new_texture,(size,size))
+                    if size > 1500:
+                        size = 1500
+
+
                     if not (collide["type"] == 1 or collide["type"] == 2 or collide["type"] == 3):
                         if collide["type"][0] == 0:
                             turn_dir = (time.time() - collide["type"][1]) * 360
-                            new_texture = pygame.transform.rotate(new_texture,turn_dir)
+                            if not self.different_textures.__contains__(self.get_key(texture,size,turn_dir)):
+                                new_texture = pygame.transform.scale(texture,(size,size))
+                                new_texture = pygame.transform.rotate(new_texture,turn_dir)
+                                self.different_textures[self.get_key(texture,size,turn_dir)] = new_texture
+                            else:
+                                new_texture = self.different_textures[self.get_key(texture,size,turn_dir)]
                             rect = new_texture.get_rect(center=(x_pos - size / 2,y_pos - size / 2))
                             self.screen.blit(new_texture,rect)
                         elif collide["type"][0] == 4:
+                            if not self.different_textures.__contains__(self.get_key(texture,size,0)):
+                                new_texture = pygame.transform.scale(texture,(size,size))
+                                self.different_textures[self.get_key(texture,size,0)] = new_texture
+                            else:
+                                new_texture = self.different_textures[self.get_key(texture,size,0)]
                             new_texture.set_alpha(collide["type"][1])
                             self.screen.blit(new_texture,(x_pos - size / 2,y_pos - size / 2))
                     else:
+                        if not self.different_textures.__contains__(self.get_key(texture,size,0)):
+                            new_texture = pygame.transform.scale(texture,(size,size))
+                            self.different_textures[self.get_key(texture,size,0)] = new_texture
+                        else:
+                            new_texture = self.different_textures[self.get_key(texture,size,0)]
+                        if not collide["lightness"] == 0:
+                            new_texture = pygame.transform.hsl(new_texture,lightness=collide["lightness"])
                         self.screen.blit(new_texture,(x_pos - size / 2,y_pos - size / 2))
                     entity_pos[collide["id"]] = (x_pos - size / 2,y_pos - size / 2,collide["dist"],collide["type"])
                     drawn_entities[collide["layer"]].append(collide["id"])

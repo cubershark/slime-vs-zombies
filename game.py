@@ -5,8 +5,8 @@ import time
 import random
 pygame.init()
 max_fps = 30
-def health_bar(surface,x,y,width,height,border_radius,border_width,max_health,health,brightness):
-    heart = pygame.image.load("heart.png").convert_alpha()
+different_hearts = {}
+def health_bar(surface,x,y,width,height,border_radius,border_width,max_health,health,brightness,heart):
     pygame.draw.rect(surface,(0,0,0),(x - border_width,y - border_width,width + border_width * 2,height + border_width * 2),border_radius=border_radius)
     if health >= max_health / 2:
         g = 255
@@ -28,7 +28,11 @@ def health_bar(surface,x,y,width,height,border_radius,border_width,max_health,he
     g = round(g)
     r = round(r)
     pygame.draw.rect(surface,(r,g,b),(x,y,width * (health / max_health),height),border_radius=border_radius)
-    heart2 = pygame.transform.scale(heart,(height * 3.7,height * 3.6))
+    if not different_hearts.__contains__(height):
+        heart2 = pygame.transform.scale(heart,(height * 3.6,height * 3.6))
+        different_hearts[height] = heart2
+    else:
+        heart2 = different_hearts[height]
     surface.blit(heart2,(x - height * 1.8,y - height * 1.8 * 0.8))
     font = pygame.font.Font("DepartureMonoNerdFont-Regular.otf",round(height / 1.5))
     text = font.render(f"{round(health)}/{max_health}",True,(255,255,255))
@@ -874,7 +878,7 @@ class Game:
                 entity_pos = self.entity_pos[entity]
                 if entity_pos[3] == 1:
                     self.enemies[entity].poison = 0
-                    health_bar(self.screen,entity_pos[0] + 0.1 / 3 * self.screen_width,entity_pos[1],round(120 * 2/3 * self.screen_width / entity_pos[2]),round(20 / entity_pos[2] * self.screen_height),round(10000 / entity_pos[2]),round(2 * self.screen_width / entity_pos[2]),self.enemies[entity].max_health,self.enemies[entity].health,0)
+                    health_bar(self.screen,entity_pos[0] + 0.1 / 3 * self.screen_width,entity_pos[1],round(120 * 2/3 * self.screen_width / entity_pos[2]),round(20 / entity_pos[2] * self.screen_height),round(10000 / entity_pos[2]),round(2 * self.screen_width / entity_pos[2]),self.enemies[entity].max_health,self.enemies[entity].health,0,self.heart)
 
             # Passives:
             for key in self.current_passives:
@@ -940,13 +944,13 @@ class Game:
             if self.health > self.max_health:
                 self.health = self.max_health
             self.regen_tick2 += 1
-            health_bar(self.screen,100 / 1500 * self.screen_width,0.05 * self.screen_height,0.2 * self.screen_width,0.05 * self.screen_height,10,6 / 1500 * self.screen_width,self.max_health,self.health,brightness)
+            health_bar(self.screen,100 / 1500 * self.screen_width,0.05 * self.screen_height,0.2 * self.screen_width,0.05 * self.screen_height,10,6 / 1500 * self.screen_width,self.max_health,self.health,brightness,self.heart)
             self.regen_tick += 1
 
             self.render_loadout()
             n = self.screen_width / 1500
-            pygame.draw.rect(self.screen,(255,0,0),(self.cx - 25 * n,self.cy - 5 * n,50 * n,10 * n))
-            pygame.draw.rect(self.screen,(255,0,0),(self.cx - 5 * n,self.cy - 25 * n,10 * n,50 * n))
+            # pygame.draw.rect(self.screen,(255,0,0),(self.cx - 25 * n,self.cy - 5 * n,50 * n,10 * n))
+            # pygame.draw.rect(self.screen,(255,0,0),(self.cx - 5 * n,self.cy - 25 * n,10 * n,50 * n))
             self.screen.blit(self.level,self.text_rect)
             self.screen.blit(self.stats,self.stats_rect)
             self.render_progress(self.progress,self.gems_needed)
